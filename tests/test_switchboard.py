@@ -45,3 +45,56 @@ def test_register_call_counts_calls_between_local_and_foreign_users() -> None:
 
     assert switchboard.get_active_calls_count() == 3
     assert switchboard.get_cross_border_calls_count() == 1
+
+
+@pytest.mark.parametrize("phone", ["+7123", "+20202020202020202020", "-1234567890"])
+def test_register_call_raises_if_incorrect_phone(phone: str) -> None:
+    switchboard = Switchboard()
+
+    with pytest.raises(ValueError) as incorrect_phone:
+        switchboard.register_call(f"1,Ivan Ivanov,{phone},2,John Smith,+15551234567")
+
+    assert "Wrong phone number format" in str(incorrect_phone.value)
+
+
+def test_register_call_raises_if_user_ids_are_the_same() -> None:
+    switchboard = Switchboard()
+
+    with pytest.raises(ValueError) as same_users:
+        switchboard.register_call("5,Jane Doe,+33123456789,5,Jane Doe,+33123456789")
+
+    assert "Call members must have different id" in str(same_users.value)
+
+
+@pytest.mark.parametrize(
+    "call_string",
+    [
+        "5,Jane Doe,+33123456789",
+        "5,Jane Doe,+33123456789,5,Jane Doe,+33123456789,5,Jane Doe,+33123456789",
+    ],
+)
+def test_register_call_raises_if_raw_call_string_is_incorrect(call_string: str) -> None:
+    switchboard = Switchboard()
+
+    with pytest.raises(ValueError) as incorrect_args:
+        switchboard.register_call(call_string)
+
+    assert "Wrong raw_call string format" in str(incorrect_args.value)
+
+
+def test_register_call_raises_if_user_id_is_not_a_number() -> None:
+    switchboard = Switchboard()
+
+    with pytest.raises(ValueError) as incorrect_id:
+        switchboard.register_call(
+            "#1,Ivan Ivanov,+79990000000,2,John Smith,+15551234567"
+        )
+    
+    assert "User id must be int" in str(incorrect_id.value)
+
+
+def test_call_counters_are_initialized_with_zeros() -> None:
+    switchboard = Switchboard()
+
+    assert switchboard.get_active_calls_count() == 0
+    assert switchboard.get_cross_border_calls_count() == 0

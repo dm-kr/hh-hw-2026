@@ -47,6 +47,14 @@ class RawUserData:
         if not PHONE_NUMBER_REGEX.fullmatch(self.phone):
             raise ValueError(f"Wrong phone number format: {self.phone}")
 
+        parts = self.fullname.strip().split()
+
+        if len(parts) < 2:
+            raise ValueError(f"Fullname should consist of at least two parts: {self.fullname}")
+
+        if not all([part.isalpha() for part in parts]):
+            raise ValueError(f"Fullname should consist of letters only: {self.fullname}")
+
     @property
     def int_id(self):
         return int(self.id)

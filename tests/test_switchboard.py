@@ -98,3 +98,20 @@ def test_call_counters_are_initialized_with_zeros() -> None:
 
     assert switchboard.get_active_calls_count() == 0
     assert switchboard.get_cross_border_calls_count() == 0
+
+@pytest.mark.parametrize(
+    "fullname",
+    [
+        "John"
+        "J0hn Sm1th",
+    ],
+)
+def test_register_call_raises_if_user_fullname_is_incorrect(fullname: str) -> None:
+    switchboard = Switchboard()
+
+    with pytest.raises(ValueError) as incorrect_fullname:
+        switchboard.register_call(
+            f"5,Jane Doe,+33123456789,2,{fullname},+15551234567"
+        )
+    
+    assert "Fullname should consist of" in str(incorrect_fullname.value)
